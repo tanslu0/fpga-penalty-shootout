@@ -1,21 +1,14 @@
-module wasd_keyboard (CLOCK_50, reset, PS2_CLK, PS2_DAT, LEDR);
+module keyboardinput (CLOCK_50, reset, PS2_CLK, PS2_DAT, w_down, a_down, s_down, d_down, j_down, k_down, l_down);
     input CLOCK_50, reset;
 
     inout PS2_CLK, PS2_DAT;
 
-    reg w_down, a_down, s_down, d_down;
+    output reg w_down, a_down, s_down, d_down, j_down, k_down, l_down;
 
     wire [7:0] received_data;
     wire received_data_en;
 
     reg release_pending, extended_pending;
-
-    output LEDR[3:0];
-    
-    assign LEDR[3] = w_down;
-    assign LEDR[2] = a_down;
-    assign LEDR[1] = s_down;
-    assign LEDR[0] = d_down;
 
     PS2_Controller #(.INITIALIZE_MOUSE(0)) 
     keyboard (
@@ -42,6 +35,9 @@ module wasd_keyboard (CLOCK_50, reset, PS2_CLK, PS2_DAT, LEDR);
             a_down <= 1'b0;
             s_down <= 1'b0;
             d_down <= 1'b0;
+				j_down <= 1'b0;
+				k_down <= 1'b0;
+				l_down <= 1'b0;
 
             release_pending <= 1'b0;
             extended_pending <= 1'b0;
@@ -63,6 +59,9 @@ module wasd_keyboard (CLOCK_50, reset, PS2_CLK, PS2_DAT, LEDR);
                         8'h1C: a_down <= !release_pending;
                         8'h1B: s_down <= !release_pending;
                         8'h23: d_down <= !release_pending;
+								8'h3B: j_down <= !release_pending;
+								8'h42: k_down <= !release_pending;
+								8'h4B: l_down <= !release_pending;
                         default: begin end
                     endcase
                 end
@@ -72,7 +71,5 @@ module wasd_keyboard (CLOCK_50, reset, PS2_CLK, PS2_DAT, LEDR);
             end
         end
     end
-
-    assign LED
 
 endmodule
