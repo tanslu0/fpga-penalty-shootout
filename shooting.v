@@ -1,8 +1,8 @@
-module shooting(CLOCK_50, KEY, LEDR, HEX0);
+module shooting(CLOCK_50, KEY, LEDR, HEX0, j,k,l);
 
 
-	input CLOCK_50;
-	input [3:0] KEY;
+	input CLOCK_50,j,k,l;
+	input [0:0] KEY;
 	output[9:0] LEDR;
 	output reg [6:0] HEX0;
 	
@@ -23,11 +23,11 @@ module shooting(CLOCK_50, KEY, LEDR, HEX0);
 			
 		end
 		else begin
-		prevleft <=KEY[3];
-		prevright <=KEY[1];
-		if (prevleft && !KEY[3] && aim > 0)
+		prevleft <= j;
+		prevright <= l;
+		if (prevleft && !j && aim > 0)
 			aim <= aim - 1'b1;
-		else if (prevright && !KEY[1] && aim < 4)
+		else if (prevright && !l && aim < 4)
 			aim <= aim + 1;
 		end
 		
@@ -44,16 +44,16 @@ module shooting(CLOCK_50, KEY, LEDR, HEX0);
 		end
 		
 		else begin
-			prevshoot <= KEY[2];
+			prevshoot <= ~k;
 			shoot<= 0;
 			//count while holding KEY[2]
-			if (!KEY[2] && prevshoot)
+			if (k && prevshoot)
 				count <= 0;
-			else if(!KEY[2] && count < 50000000)
+			else if(k && count < 50000000)
 				count <= count + 1;
 				
 				
-			if (!prevshoot && KEY[2]) begin
+			if (!prevshoot && !k) begin
 				shoot <= 1'b1;
 				shot_direction <= aim;
 				if (count >= 50000000)
