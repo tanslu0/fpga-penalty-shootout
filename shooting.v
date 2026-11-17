@@ -1,4 +1,4 @@
-module shooting(CLOCK_50, KEY, LEDR, HEX0, j,k,l);
+module shooting(CLOCK_50, KEY, LEDR, HEX0, j,k,l, shoot, shot_power, aim);
 
 
 	input CLOCK_50,j,k,l;
@@ -6,40 +6,67 @@ module shooting(CLOCK_50, KEY, LEDR, HEX0, j,k,l);
 	output[9:0] LEDR;
 	output reg [6:0] HEX0;
 	
-	reg [2:0] aim;
+	output reg [8:0] aim;
+	reg [4:0] aim_leds;
 	reg[25:0] count;
 	reg prevleft, prevright, prevshoot;
-	reg shoot;
-	reg [2:0] shot_direction, shot_power;
+	output reg shoot;
+	output reg [2:0] shot_power;
 	
 	reg [4:0] charge_leds;
 	
 	
-	always@(posedge CLOCK_50) begin
-		if (!KEY[0]) begin
-			aim <= 3'd2;
-			prevleft <= 1'b1;
-			prevright <= 1'b1;
-			
-		end
-		else begin
-		prevleft <= j;
-		prevright <= l;
-		if (prevleft && !j && aim > 0)
-			aim <= aim - 1'b1;
-		else if (prevright && !l && aim < 4)
-			aim <= aim + 1;
-		end
-		
+	reg [19:0] slow_count;
+	
+	assign enable60 = (slow_count == 20'd833332);
+	
+	always @ (posedge CLOCK_50) begin
+		if (!KEY[0] || enable60)
+			slow_count <= 20'd0;
+		else
+			slow_count <= slow_count + 1;
 	end
 	
+	always@(posedge CLOCK_50) begin
+		if (!KEY[0]) begin
+			aim <= 90;
+		end
+		else if (enable60) begin
+			if (j && !l) begin
+				if (aim == 359)
+					aim <= 0;
+				else
+					aim <= aim + 1;
+			end
+			else if (!j && l) begin
+				if (aim == 0)
+					aim <= 359;
+				else
+					aim <= aim - 1;
+			end
+		end
+	end
+	
+	always@(*) begin
+		if (aim < 72)
+			aim_leds = 5'b00001;
+		else if (aim < 144)
+			aim_leds = 5'b00010;
+		else if (aim < 216)
+			aim_leds = 5'b00100;
+		else if (aim < 288)
+			aim_leds = 5'b01000;
+		else
+			aim_leds = 5'b10000;
+	end
+	
+	assign LEDR[9:5] = aim_leds;
 	
 	always@(posedge CLOCK_50) begin
 		if (!KEY[0]) begin
 			count <= 0;
 			prevshoot <= 1'b1;
 			shoot <=0;
-			shot_direction <= 3'd2;
 			shot_power <= 0;
 		end
 		
@@ -55,7 +82,6 @@ module shooting(CLOCK_50, KEY, LEDR, HEX0, j,k,l);
 				
 			if (!prevshoot && !k) begin
 				shoot <= 1'b1;
-				shot_direction <= aim;
 				if (count >= 50000000)
 					shot_power <= 3'd5;
 				else if (count >= 40000000)
@@ -88,8 +114,6 @@ module shooting(CLOCK_50, KEY, LEDR, HEX0, j,k,l);
 		else
 			charge_leds = 5'b00000;
 	end
-	
-	assign LEDR[9:5] = 5'b10000 >> aim;
 	
 	assign LEDR[4:0] = charge_leds;
 	
