@@ -9,9 +9,11 @@ module keyboard_test(
 	output [6:0] HEX0,HEX1,HEX2,HEX3,HEX4,HEX5
 	);
 	
-	wire w_down, a_down, s_down, d_down, j_down, k_down, l_down;
-	wire [9:0] player_x;
-	wire [8:0] player_y;
+	wire w_down, a_down, s_down, d_down, j_down, k_down, l_down, shoot, x_negative, y_negative;
+	wire [9:0] player_x,puck_x;
+	wire [8:0] player_y,aim,puck_y;
+	wire [2:0] shot_power;
+	wire [15:0] vx,vy;
 	
 	keyboardinput keyboard(
 		.CLOCK_50(CLOCK_50),
@@ -37,27 +39,53 @@ module keyboard_test(
 		.j(j_down),
 		.k(k_down),
 		.l(l_down),
+		.shoot(shoot),
+		.shot_power(shot_power),
+		.aim(aim)
 	);
 	
 	playermovement u_move (
-        .w(w_down),
-        .a(a_down),
-        .s(s_down),
-        .d(d_down),
-        .CLOCK_50(CLOCK_50),
-        .resetn(KEY[0]),
-        .player_x(player_x),
-        .player_y(player_y)
+	  .w(w_down),
+	  .a(a_down),
+	  .s(s_down),
+	  .d(d_down),
+	  .CLOCK_50(CLOCK_50),
+	  .resetn(KEY[0]),
+	  .player_x(player_x),
+	  .player_y(player_y)
     );
+	 
+	trajectory t(
+		.angle(aim),
+		.power(shot_power),
+		.vx(vx),
+		.vy(vy),
+		.x_negative(x_negative),
+		.y_negative(y_negative)
+	 );
+	 
+	puckpossession p(
+		.player_x(player_x),
+		.player_y(player_y),
+		.CLOCK_50(CLOCK_50),
+		.shoot(shoot),
+		.vx(vx),
+		.vy(vy),
+		.xnegative(x_negative),
+		.ynegative(y_negative),
+		.puck_x(puck_x),
+		.puck_y(puck_y),
+		.resetn(KEY[0])
+	);	
 
     // 2. Split X and Y into decimal digits
-    wire [3:0] x_hund = player_x / 10'd100;
-    wire [3:0] x_tens = (player_x % 10'd100) / 10'd10;
-    wire [3:0] x_ones = player_x % 10'd10;
+    wire [3:0] x_hund = puck_x / 10'd100;
+    wire [3:0] x_tens = (puck_x % 10'd100) / 10'd10;
+    wire [3:0] x_ones = puck_x % 10'd10;
 
-    wire [3:0] y_hund = player_y / 9'd100;
-    wire [3:0] y_tens = (player_y % 9'd100) / 9'd10;
-    wire [3:0] y_ones = player_y % 9'd10;
+    wire [3:0] y_hund = puck_y / 9'd100;
+    wire [3:0] y_tens = (puck_y % 9'd100) / 9'd10;
+    wire [3:0] y_ones = puck_y % 9'd10;
 
     // 3. Combinational 7-segment decoder function inside top
     function [6:0] bcd_to_7seg;
