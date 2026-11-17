@@ -20,13 +20,13 @@ module playermovement(w,a,s,d,CLOCK_50,player_x,player_y,resetn);
 			player_y <= 400;
 		end
 		else if (enable60) begin
-			if (w && player_y > 0)
+			if (w && player_y > 0 && !s)
 				player_y <= player_y - 1;
-			if(a && player_x > 0)
+			if(a && player_x > 0 && !d)
 				player_x <= player_x -1;
-			if(s && player_y < 479)
+			if(s && player_y < 479 && !w)
 				player_y <= player_y + 1;
-			if(d && player_x < 639)
+			if(d && player_x < 639 && !a)
 				player_x <= player_x + 1;
 		end
 	end
