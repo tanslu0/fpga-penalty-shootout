@@ -7,7 +7,7 @@ module goalieSaveDetection(CLOCK_50, resetn, puck_active, puck_x, puck_y, goalie
 
   // Coordinates represent the centres of the sprites.
   // Adjust these dimensions to match your sprites.
-  parameter [10:0] PUCK_RADIUS = 11'd4, GOALIE_HALF_WIDTH = 11'd16, GOALIE_HALF_HEIGHT = 11'd8;
+  parameter [10:0] PUCK_RADIUS = 11'd8, GOALIE_HALF_WIDTH = 11'd12, GOALIE_HALF_HEIGHT = 11'd8;
 
   wire [10:0] horizontal_reach, vertical_reach;
   wire overlap_x, overlap_y;
