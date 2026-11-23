@@ -117,17 +117,18 @@ module goal_detection (puck_x, puck_y, puck_active, goal, miss, CLOCK_50, resetn
                 end
 
                 ENTERED: begin
-
-                    // Puck has entered between posts
-                    // Wait for its back to clear the line
-                    if (puck_active &&
-                        (back_crossed ||
-                         puck_y <= GOAL_Y - PUCK_RADIUS)) begin
-
-                        goal <= 1'b1;
-                        state <= SCORED;
+                        if (puck_active) begin
+                            if (!inside_now) begin
+                                miss <= 1'b1;
+                                state <= MISSED;
+                            end
+                            else if (back_crossed ||
+                                     puck_y <= GOAL_Y - PUCK_RADIUS) begin
+                                goal <= 1'b1;
+                                state <= SCORED;
+                            end
+                        end
                     end
-                end
 
                 SCORED: begin
                     // Goal remains until reset
