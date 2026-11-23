@@ -32,7 +32,7 @@ module goalieMovement(CLOCK_50, player_x, puck_x, shoot, goalieSpeed, goalie_x, 
   assign target_x = (tracking_x < X_MIN) ? X_MIN : (tracking_x > X_MAX) ? X_MAX : tracking_x;
 
   // Hold the selected speed for the entire shot.
-  assign step_x = {7'b0, goalieSpeed};
+  assign step_x = {7'b0, (puck_active ? shot_speed : goalieSpeed)};
 
   always @(posedge CLOCK_50) begin
     if (!resetn) begin
