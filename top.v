@@ -198,18 +198,18 @@ module hockey_renderer (
     end
     always @(*) begin
         color = original_pixel;
-        if (arrow_pixel) color = 9'b111_110_000; // yellow aim indicator
+        if (arrow_pixel) color = 9'b111110000; // yellow aim indicator
         if (player_circle) begin
-            if (apy >= 4) color = 9'b000_000_111; // dark blue helmet edge
-            else if (apx == 4 || apy == 3) color = 9'b111_111_111; // jersey trim
-            else color = 9'b111_000_000; // red player
+            if (apy >= 4) color = 9'b000000111; // dark blue helmet edge
+            else if (apx == 4 || apy == 3) color = 9'b111111111; // jersey trim
+            else color = 9'b111000000; // red player
         end
         if (puck_circle) begin
-            color = 9'b000_000_000; // black puck
+            color = 9'b000000000; // black puck
         end
         if (goalie_box) begin
             if (agy == 2 || agx == 3) color = 9'b111_111_111;
-            else color = 9'b000_000_111;
+            else color = 9'b000000111;
         end
     end
     always @(posedge clock) begin
