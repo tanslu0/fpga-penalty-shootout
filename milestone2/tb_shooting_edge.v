@@ -194,8 +194,8 @@ module tb_shooting_edge;
         // Test all power boundaries
         $display("TEST 9: SHOT POWER THRESHOLDS");
 
-        test_charge(0,        0);
-        test_charge(1,        1);
+        test_charge(0, 0);
+        test_charge(1, 1);
         test_charge(9999999,  1);
         test_charge(10000000, 1);
         test_charge(19999999, 1);
