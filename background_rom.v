@@ -1,5 +1,5 @@
 // Read-only background lookup used to restore original rink pixels.
-// Uses the SAME checkers_160_9.mif as the VGA adapter's framebuffer.
+// Uses the SAME rink.mif as the VGA adapter's framebuffer.
 // This ROM stores exactly 160*120 = 19200 pixels of 9-bit RGB data.
 module background_rom (address, clock, q);
     input wire [14:0] address;
