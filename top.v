@@ -208,7 +208,7 @@ module hockey_renderer (
             color = 9'b000000000; // black puck
         end
         if (goalie_box) begin
-            if (agy == 2 || agx == 3) color = 9'b111_111_111;
+            if (agy == 2 || agx == 3) color = 9'b111111111;
             else color = 9'b000000111;
         end
     end
