@@ -1,9 +1,9 @@
-module keyboardinput (CLOCK_50, reset, PS2_CLK, PS2_DAT, w_down, a_down, s_down, d_down, j_down, k_down, l_down);
+module keyboardinput (CLOCK_50, reset, PS2_CLK, PS2_DAT, w_down, a_down, s_down, d_down, j_down, k_down, l_down, r_down);
     input CLOCK_50, reset;
 
     inout PS2_CLK, PS2_DAT;
 
-    output reg w_down, a_down, s_down, d_down, j_down, k_down, l_down;
+    output reg w_down, a_down, s_down, d_down, j_down, k_down, l_down, r_down;
 
     wire [7:0] received_data;
     wire received_data_en;
@@ -38,6 +38,7 @@ module keyboardinput (CLOCK_50, reset, PS2_CLK, PS2_DAT, w_down, a_down, s_down,
 				j_down <= 1'b0;
 				k_down <= 1'b0;
 				l_down <= 1'b0;
+				r_down <= 1'b0;
 
             release_pending <= 1'b0;
             extended_pending <= 1'b0;
@@ -62,6 +63,7 @@ module keyboardinput (CLOCK_50, reset, PS2_CLK, PS2_DAT, w_down, a_down, s_down,
 								8'h3B: j_down <= !release_pending;
 								8'h42: k_down <= !release_pending;
 								8'h4B: l_down <= !release_pending;
+								8'h2D: r_down <= !release_pending;
                         default: begin end
                     endcase
                 end
