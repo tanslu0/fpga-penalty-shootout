@@ -66,7 +66,7 @@ module scoreboard_mif (
                  py >= 7'd48 && py < 7'd72) begin
 
             overlay_on = 1'b1;
-
+            //calculating address
             address = message_index * 15'd2304 +
                       (py - 7'd48) * 15'd96 +
                       (px - 8'd32);
