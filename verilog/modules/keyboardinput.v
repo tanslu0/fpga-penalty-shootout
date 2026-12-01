@@ -60,10 +60,10 @@ module keyboardinput (CLOCK_50, reset, PS2_CLK, PS2_DAT, w_down, a_down, s_down,
                         8'h1C: a_down <= !release_pending;
                         8'h1B: s_down <= !release_pending;
                         8'h23: d_down <= !release_pending;
-								8'h3B: j_down <= !release_pending;
-								8'h42: k_down <= !release_pending;
-								8'h4B: l_down <= !release_pending;
-								8'h2D: r_down <= !release_pending;
+						8'h3B: j_down <= !release_pending;
+						8'h42: k_down <= !release_pending;
+						8'h4B: l_down <= !release_pending;
+						8'h2D: r_down <= !release_pending;
                         default: begin end
                     endcase
                 end
