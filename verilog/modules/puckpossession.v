@@ -1,4 +1,3 @@
-
 module puckpossession(player_x, player_y, CLOCK_50, shoot, vx, vy, xnegative, ynegative, puck_x, puck_y, resetn, puck_active);
 
     input [9:0] player_x;
