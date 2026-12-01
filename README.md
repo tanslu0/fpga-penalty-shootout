@@ -73,10 +73,9 @@ Gameplay uses a 640 × 480 coordinate space. The renderer scales these positions
 - Quartus Prime with Cyclone V support
 - ModelSim or Questa for simulation
 
-The project also requires the VGA adapter and PS/2 controller support modules, the board pin assignments, and the following graphics files:
+The project also requires the VGA adapter and PS/2 controller support modules, the board pin assignments, and the following graphics file:
 
 - `rink.mif`
-- `scoreboard_art.mif`
 
 ## Running the Game
 
