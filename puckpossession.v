@@ -1,9 +1,9 @@
 
-module puckpossession(player_x, player_y, CLOCK_50, shoot, vx, vy, xnegative, ynegative, puck_x, puck_y, resetn, puck_active, stop_puck);
+module puckpossession(player_x, player_y, CLOCK_50, shoot, vx, vy, xnegative, ynegative, puck_x, puck_y, resetn, puck_active);
 
     input [9:0] player_x;
     input [8:0] player_y;
-    input CLOCK_50, shoot, xnegative, ynegative, resetn, stop_puck;
+    input CLOCK_50, shoot, xnegative, ynegative, resetn;
     input [15:0] vx, vy;
 
     output reg [9:0] puck_x;
@@ -78,7 +78,7 @@ module puckpossession(player_x, player_y, CLOCK_50, shoot, vx, vy, xnegative, yn
 
 
             // Puck moves after shooting
-            else if (enable60 && !stop_puck) begin
+            else if (enable60) begin
 
                 // Horizontal puck movement
                 if (dx != 0) begin
