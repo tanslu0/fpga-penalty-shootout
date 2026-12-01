@@ -5,7 +5,6 @@ module playermovement(w,a,s,d,CLOCK_50,player_x,player_y,resetn);
     output reg [8:0] player_y;
     reg [19:0] slow_count;
     wire enable60 = (slow_count == 20'd833332);
-    // Sprite radius 5 at 160x120 = 20 physical pixels.
     // Rink is approximately logical x=44..115, y=4..115.
     parameter [9:0] PLAYER_LEFT = 10'd204, PLAYER_RIGHT = 10'd436;
     parameter [8:0] PLAYER_TOP = 9'd92, PLAYER_BOTTOM = 9'd420;
