@@ -1,26 +1,13 @@
 module trajectory (angle, power, vx, vy, x_negative, y_negative);
-
-
-
-
    input [8:0] angle;
    input [2:0] power;
-
-
-
 
    output reg [15:0] vx, vy;
    output reg x_negative, y_negative;
 
-
-
-
    reg [6:0] a;
    reg [8:0] sin_value, cos_value;
    reg [8:0] sin_table [0:90]; // 9 bit to represent the corresponding sine value
-
-
-
 
    // Sine lookup table scaled by 256
    initial begin
@@ -116,14 +103,9 @@ module trajectory (angle, power, vx, vy, x_negative, y_negative);
        sin_table[89] = 256;
        sin_table[90] = 256;
    end
-
-
-
-
+	
    always @(*) begin
-
-
-		 // x to the right is positive, y to the bottom is positive
+		// x to the right is positive, y to the bottom is positive
        // Determine quadrant and reference angle
 		 //first quad
        if (angle < 90) begin
@@ -152,15 +134,13 @@ module trajectory (angle, power, vx, vy, x_negative, y_negative);
            x_negative = 0;
            y_negative = 0;
        end
+	   
        else begin
            a = 0;
            x_negative = 0;
            y_negative = 0;
        end
-
-
-
-
+	   
        // Calculate sine and cosine magnitudes
        if (angle < 90 || (angle >= 180 && angle < 270)) begin
            sin_value = sin_table[a];
@@ -174,22 +154,9 @@ module trajectory (angle, power, vx, vy, x_negative, y_negative);
            sin_value = 0;
            cos_value = 0;
        end
-
-
-
-
        // Calculate velocity magnitudes
        vx = cos_value * power * 4;
        vy = sin_value * power * 4;
-
-
-
-
    end
-
-
-
-
 endmodule
-
 
