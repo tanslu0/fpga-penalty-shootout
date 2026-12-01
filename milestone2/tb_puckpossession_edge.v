@@ -1,15 +1,21 @@
 `timescale 1ns/1ps
+
 module tb_puckpossession_edge;
-    reg CLOCK_50 = 0;
-    reg resetn = 1, shoot = 0, stop_puck = 0;
-    reg [9:0] player_x = 320;
-    reg [8:0] player_y = 400;
-    reg [15:0] vx = 0, vy = 0;
-    reg xnegative = 0, ynegative = 0;
+
+    reg CLOCK_50;
+    reg resetn, shoot, stop_puck;
+    reg [9:0] player_x;
+    reg [8:0] player_y;
+    reg [15:0] vx, vy;
+    reg xnegative, ynegative;
+
     wire [9:0] puck_x;
     wire [8:0] puck_y;
     wire puck_active;
-    integer tests = 0, failures = 0;
+
+    integer tests, failures;
+
+    parameter MOVE_DELAY = 16666660; //lets us test hardware without overriding internal signals
 
     puckpossession dut(player_x, player_y, CLOCK_50, shoot, vx, vy,
                        xnegative, ynegative, puck_x, puck_y,
@@ -17,108 +23,277 @@ module tb_puckpossession_edge;
 
     always #10 CLOCK_50 = ~CLOCK_50;
 
-    task tick;
-        begin @(negedge CLOCK_50); #1; end
-    endtask
-
-    task reset_game;
-        begin
-            resetn = 0; shoot = 0; stop_puck = 0;
-            repeat (2) tick;
-            resetn = 1;
-            tick;
-        end
-    endtask
-
-    task fire;
-        begin
-            shoot = 1;
-            tick;
-            shoot = 0;
-        end
-    endtask
-
-    task check;
-        input [9:0] want_x;
-        input [8:0] want_y;
-        input want_active;
-        begin
-            tests = tests + 1;
-            if (puck_x !== want_x || puck_y !== want_y ||
-                puck_active !== want_active) begin
-                failures = failures + 1;
-                $display("FAIL puck=(%0d,%0d) active=%b expected=(%0d,%0d) active=%b",
-                         puck_x, puck_y, puck_active, want_x, want_y, want_active);
-            end
-            else
-                $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
-        end
-    endtask
-
     initial begin
-        reset_game();
-        check(320,368,0);  // puck sits 32 pixels above player
-        force dut.enable60 = 1; // make every simulated clock a movement tick
-
-        // Follow player before shooting
-        player_x = 330; player_y = 390;
-        tick; check(330,358,0);
-
-        // Shoot upward, save the velocity, and continue after input changes
-        vx = 0; vy = 3072; xnegative = 0; ynegative = 1;
-        fire(); check(330,358,1);
-        vx = 0; vy = 0; ynegative = 0;
-        tick; check(330,346,1);
-
-        // Stop the puck, then resume
-        stop_puck = 1;
-        repeat (2) tick;
-        check(330,346,1);
+        CLOCK_50 = 0;
+        resetn = 0;
+        shoot = 0;
         stop_puck = 0;
-        tick; check(330,334,1);
+        player_x = 320;
+        player_y = 400;
+        vx = 0;
+        vy = 0;
+        xnegative = 0;
+        ynegative = 0;
+        tests = 0;
+        failures = 0;
 
-        // Shooting again while active must not change its direction
-        vx = 3072; vy = 0;
-        fire(); tick;
-        check(330,310,1);
+        #41;
+        resetn = 1;
+        #20;
 
-        // Zero velocity does not move
-        reset_game();
-        player_x = 320; player_y = 400;
-        tick; vx = 0; vy = 0;
-        fire(); tick; tick;
-        check(320,368,1);
+        // Test 1: Initial puck position
+        tests = tests + 1;
+        if (puck_x !== 320 || puck_y !== 368 || puck_active !== 0) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(320,368) active=0",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
 
-        // Left boundary = 196
-        reset_game();
-        player_x = 200; player_y = 300;
-        tick; vx = 3072; vy = 0; xnegative = 1;
-        fire(); tick;
-        check(196,268,1);
+        // Test 2: Follow player
+        player_x = 330;
+        player_y = 390;
+        #MOVE_DELAY;
 
-        // Right boundary = 444
-        reset_game();
-        player_x = 440; player_y = 300;
-        tick; xnegative = 0;
-        fire(); tick;
-        check(444,268,1);
+        tests = tests + 1;
+        if (puck_x !== 330 || puck_y !== 358 || puck_active !== 0) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(330,358) active=0",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
 
-        // Top boundary = 36
-        reset_game();
-        player_x = 320; player_y = 75;
-        tick; vx = 0; vy = 3072; ynegative = 1;
-        fire(); tick;
-        check(320,36,1);
+        // Test 3: Shoot upward
+        vx = 0;
+        vy = 3072;
+        xnegative = 0;
+        ynegative = 1;
 
-        // Bottom boundary = 444
-        reset_game();
-        player_x = 320; player_y = 474;
-        tick; ynegative = 0;
-        fire(); tick;
-        check(320,444,1);
+        shoot = 1;
+        #20;
+        shoot = 0;
 
-        release dut.enable60;
+        tests = tests + 1;
+        if (puck_x !== 330 || puck_y !== 358 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(330,358) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Test 4: Puck retains original velocity
+        vx = 0;
+        vy = 0;
+        ynegative = 0;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 330 || puck_y !== 346 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(330,346) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Test 5: Stop puck
+        stop_puck = 1;
+        #MOVE_DELAY;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 330 || puck_y !== 346 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(330,346) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Test 6: Resume puck movement
+        stop_puck = 0;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 330 || puck_y !== 334 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(330,334) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Test 7: Shooting again while active
+        vx = 3072;
+        vy = 0;
+        shoot = 1;
+        #20;
+        shoot = 0;
+        #MOVE_DELAY;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 330 || puck_y !== 310 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(330,310) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Reset
+        resetn = 0;
+        shoot = 0;
+        stop_puck = 0;
+        #40;
+        resetn = 1;
+        #20;
+
+        // Test 8: Zero velocity
+        player_x = 320;
+        player_y = 400;
+        #MOVE_DELAY;
+
+        vx = 0;
+        vy = 0;
+        shoot = 1;
+        #20;
+        shoot = 0;
+        #MOVE_DELAY;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 320 || puck_y !== 368 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(320,368) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Reset
+        resetn = 0;
+        shoot = 0;
+        stop_puck = 0;
+        #40;
+        resetn = 1;
+        #20;
+
+        // Test 9: Left boundary
+        player_x = 200;
+        player_y = 300;
+        #MOVE_DELAY;
+
+        vx = 3072;
+        vy = 0;
+        xnegative = 1;
+
+        shoot = 1;
+        #20;
+        shoot = 0;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 196 || puck_y !== 268 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(196,268) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Reset
+        resetn = 0;
+        shoot = 0;
+        stop_puck = 0;
+        #40;
+        resetn = 1;
+        #20;
+
+        // Test 10: Right boundary
+        player_x = 440;
+        player_y = 300;
+        #MOVE_DELAY;
+
+        xnegative = 0;
+        shoot = 1;
+        #20;
+        shoot = 0;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 444 || puck_y !== 268 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(444,268) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Reset
+        resetn = 0;
+        shoot = 0;
+        stop_puck = 0;
+        #40;
+        resetn = 1;
+        #20;
+
+        // Test 11: Top boundary
+        player_x = 320;
+        player_y = 75;
+        #MOVE_DELAY;
+
+        vx = 0;
+        vy = 3072;
+        ynegative = 1;
+
+        shoot = 1;
+        #20;
+        shoot = 0;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 320 || puck_y !== 36 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(320,36) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
+        // Reset
+        resetn = 0;
+        shoot = 0;
+        stop_puck = 0;
+        #40;
+        resetn = 1;
+        #20;
+
+        // Test 12: Bottom boundary
+        player_x = 320;
+        player_y = 474;
+        #MOVE_DELAY;
+
+        ynegative = 0;
+        shoot = 1;
+        #20;
+        shoot = 0;
+        #MOVE_DELAY;
+
+        tests = tests + 1;
+        if (puck_x !== 320 || puck_y !== 444 || puck_active !== 1) begin
+            failures = failures + 1;
+            $display("FAIL puck=(%0d,%0d) active=%b expected=(320,444) active=1",
+                     puck_x, puck_y, puck_active);
+        end
+        else
+            $display("PASS puck=(%0d,%0d) active=%b", puck_x, puck_y, puck_active);
+
         $display("PUCK: %0d tests, %0d failures", tests, failures);
         $stop;
     end
+
 endmodule
